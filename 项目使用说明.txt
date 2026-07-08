@@ -1,0 +1,62 @@
+================================================================
+  DefectDetectionUI2 v2.0 — 工业缺陷检测系统
+  RK3588 + STM32F103C8T6 异构嵌入式方案
+  全国嵌入式系统设计竞赛 参赛版本
+================================================================
+
+【目录结构】
+  01_工程源码/     RK3588上位机Qt源码 + STM32下位机固件
+  02_硬件固件/     STM32F103C8T6 固件 HEX + Makefile
+  03_模型文件/     YOLOv8n INT8量化 RKNN模型
+  04_部署脚本/     编译/部署/配置切换/压测脚本
+  05_参赛文档/     系统设计文档 + 答辩预案 + 性能报告 + 接线手册
+
+【环境要求】
+  硬件: 瑞芯微 RK3588 开发板 (8核A76/A55 + NPU 6TOPS)
+  OS:   ARM64 Ubuntu 20.04/22.04
+  Qt:    Qt 5.15 (qt5-qmake qtbase5-dev libqt5sql5-sqlite libqt5serialport5-dev)
+  依赖:  libopencv-dev libgpiod-dev build-essential
+  NPU:   RKNN Toolkit 2 (librknnrt.so, 需从瑞芯微官方获取)
+  RGA:   librga.so + im2d.h (瑞芯微SDK自带)
+
+【快速开始 — 3步部署】
+  # 步骤1: 安装依赖
+  sudo bash scripts/env_setup.sh
+
+  # 步骤2: 编译
+  bash scripts/build_local.sh --clean
+
+  # 步骤3: 部署
+  sudo -E bash scripts/deploy_local.sh
+
+【配置切换 — 竞赛现场一键换模式】
+  # 保守模式(低误检, 适合评委验收)
+  sudo -E bash scripts/switch_config.sh conservative
+
+  # 默认模式(平衡)
+  sudo -E bash scripts/switch_config.sh default
+
+  # 激进模式(低漏检, 适合严苛考核)
+  sudo -E bash scripts/switch_config.sh aggressive
+
+  # 查看当前配置
+  bash scripts/switch_config.sh status
+
+【验证】
+  sudo -E bash scripts/run_all.sh          # 10项全量验收
+  bash scripts/healthcheck.sh              # 健康自检
+
+【故障演示 — 展示鲁棒性】
+  sudo -E bash scripts/demo_fault.sh 1     # 摄像头拔插→自动恢复
+  sudo -E bash scripts/demo_fault.sh 2     # 串口断开→自动重连
+  sudo -E bash scripts/demo_fault.sh 3     # 综合故障注入
+
+【硬件接线速查】
+  详见 docs/硬件接线手册.md
+  RK3588 ↔ STM32: /dev/ttyS4 115200/8N1
+  STM32引脚: PA1=红LED PB1=绿LED PB0=蜂鸣器 PB6/PB7=舵机
+
+【联系】
+  项目主页: (请填写)
+  竞赛团队: (请填写)
+================================================================

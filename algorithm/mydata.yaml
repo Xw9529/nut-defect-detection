@@ -1,0 +1,8 @@
+# 数据集根目录，和你的文件夹结构完全匹配，不用修改
+path: ./datasets/mydata
+train: train/images  # 训练集图片路径，固定
+val: val/images      # 验证集图片路径，固定
+
+# 核心配置（对应上面的3类，顺序不能错！）
+nc: 3
+names: ["normal", "scratch", "rust"]

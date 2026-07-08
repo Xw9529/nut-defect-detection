@@ -1,0 +1,62 @@
+[Unit]
+Description=DefectDetectionUI2 — 工业缺陷检测系统 (RK3588)
+Documentation=https://github.com/your-org/DefectDetectionSystem
+# P0: 确保图形桌面+外设驱动在程序之前就绪
+After=graphical.target lightdm.service systemd-udev-settle.service
+Wants=graphical.target network.target
+
+[Service]
+Type=simple
+
+# =====================================================================
+# 用户与权限 (dialout=串口, video=摄像头, render=NPU/DRM)
+# =====================================================================
+User=elf
+Group=elf
+SupplementaryGroups=dialout video render
+
+# =====================================================================
+# 工作目录与启动
+# =====================================================================
+WorkingDirectory=/opt/defect-detection
+ExecStart=/opt/defect-detection/start.sh
+
+# P0: 启动自检 — 串口权限(避免首次运行Permission denied)
+ExecStartPre=/bin/sh -c 'chmod 666 /dev/ttyS* 2>/dev/null || true'
+ExecStartPre=/bin/sh -c 'chmod 666 /dev/video* 2>/dev/null || true'
+ExecStartPre=/bin/sh -c 'ulimit -c unlimited'
+ExecStartPre=-/bin/sh -c 'echo "/opt/defect-detection/logs/core.%e.%p.%t" > /proc/sys/kernel/core_pattern 2>/dev/null || true'
+
+# P0: 启动超时放宽到150s (冷启动NPU驱动加载+Qt初始化可能较慢)
+TimeoutStartSec=150
+
+KillMode=control-group
+KillSignal=SIGTERM
+TimeoutStopSec=10
+FinalKillSignal=SIGKILL
+
+# 崩溃自动重启 (60秒内最多3次, 超过则停止重试避免重启风暴)
+Restart=on-failure
+RestartSec=5
+StartLimitInterval=60
+StartLimitBurst=3
+
+# P0: 图形桌面环境 (适配开机自启无登录会话)
+Environment=DISPLAY=:0
+Environment=XAUTHORITY=/home/elf/.Xauthority
+Environment=QT_QPA_PLATFORM=xcb
+EnvironmentFile=-/opt/defect-detection/config/environment
+
+# 日志
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=defect-detection
+
+# 资源限制 (Qt+RKNN+OpenCV → 允许1.5G峰值)
+MemoryHigh=1G
+MemoryMax=1536M
+CPUQuota=400%
+
+[Install]
+# P0: 图形桌面自启 — lightdm登录完成后自动拉起
+WantedBy=graphical.target

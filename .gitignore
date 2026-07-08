@@ -1,0 +1,30 @@
+# Build outputs
+build/
+obj/
+*.o
+*.obj
+*.a
+*.so
+*.exe
+*.out
+moc_*
+qrc_*
+ui_*.h
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.pro.user
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temp
+*.tmp
+*.log
+*.bak
